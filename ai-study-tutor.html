@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Tutor - Your Personal Learning Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --accent-purple: #a78bfa;
+            --accent-pink: #f472b6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .logo-text h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-text p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 1rem 2rem;
+            border: none;
+            background: transparent;
+            color: var(--text-light);
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-light);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            color: white;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .tab-btn .icon {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            color: var(--text-dark);
+        }
+
+        .card-subtitle {
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 3px dashed var(--border);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Uploaded Files List */
+        .uploaded-files {
+            margin-top: 2rem;
+        }
+
+        .file-item {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .file-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .file-details h4 {
+            color: var(--text-dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .file-details p {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            background: var(--bg-light);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            animation: messageSlide 0.4s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .message.ai .message-avatar {
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            color: white;
+        }
+
+        .message.user .message-avatar {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 1.2rem 1.5rem;
+            border-radius: 16px;
+            line-height: 1.6;
+        }
+
+        .message.ai .message-content {
+            background: white;
+            color: var(--text-dark);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-area {
+            padding: 1.5rem;
+            background: white;
+            border-top: 2px solid var(--border);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Question Generator */
+        .generator-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-card {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .option-card.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .option-card h3 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .option-card p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        /* Generated Questions */
+        .question-paper {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .question {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .question:last-child {
+            border-bottom: none;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .question-number {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .question-marks {
+            background: var(--bg-light);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            min-height: 100px;
+            resize: vertical;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Progress Tracking */
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        }
+
+        .progress-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-card p {
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 10px;
+            margin-top: 1rem;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            background: white;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease-out;
+        }
+
+        /* Subject Cards */
+        .subject-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .subject-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .subject-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+        }
+
+        .subject-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .subject-card h3 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .subject-card .progress-text {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-stats {
+                display: none;
+            }
+
+            .tab-navigation {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                min-width: 100%;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .generator-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        /* Success Message */
+        .success-message {
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎓</div>
+                <div class="logo-text">
+                    <h1>AI Study Tutor</h1>
+                    <p>Your Personal Learning Assistant</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="filesCount">0</div>
+                    <div class="stat-label">Documents</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="questionsGenerated">0</div>
+                    <div class="stat-label">Questions</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="studyHours">0</div>
+                    <div class="stat-label">Study Hours</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('upload')">
+                <span class="icon">📚</span>
+                Upload Materials
+            </button>
+            <button class="tab-btn" onclick="switchTab('chat')">
+                <span class="icon">💬</span>
+                AI Tutor Chat
+            </button>
+            <button class="tab-btn" onclick="switchTab('generate')">
+                <span class="icon">📝</span>
+                Generate Papers
+            </button>
+            <button class="tab-btn" onclick="switchTab('progress')">
+                <span class="icon">📊</span>
+                My Progress
+            </button>
+        </div>
+
+        <!-- Upload Tab -->
+        <div id="upload-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Upload Study Materials</h2>
+                        <p class="card-subtitle">Upload previous year papers, notes, and textbooks</p>
+                    </div>
+                </div>
+
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">Click to upload or drag and drop</div>
+                    <div class="upload-hint">PDF, DOC, TXT files (Max 10MB each)</div>
+                    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt" multiple>
+                </div>
+
+                <div class="uploaded-files" id="uploadedFiles">
+                    <!-- Files will be dynamically added here -->
+                </div>
+            </div>
+
+            <!-- Subject Organization -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Organize by Subject</h2>
+                        <p class="card-subtitle">Your uploaded materials by subject</p>
+                    </div>
+                </div>
+                <div class="subject-list">
+                    <div class="subject-card">
+                        <div class="subject-icon">🧮</div>
+                        <h3>Mathematics</h3>
+                        <p class="progress-text">3 documents</p>
+                    </div>
+                    <div class="subject-card">
+                        <div class="subject-icon">🔬</div>
+                        <h3>Physics</h3>
+                        <p class="progress-text">2 documents</p>
+                    </div>
+                    <div class="subject-card">
+                        <div class="subject-icon">⚗️</div>
+                        <h3>Chemistry</h3>
+                        <p class="progress-text">1 document</p>
+                    </div>
+                    <div class="subject-card">
+                        <div class="subject-icon">💻</div>
+                        <h3>Computer Science</h3>
+                        <p class="progress-text">4 documents</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Tab -->
+        <div id="chat-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">AI Tutor - Ask Anything!</h2>
+                        <p class="card-subtitle">Get explanations, solve doubts, and learn concepts</p>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                Hello! I'm your AI tutor. I've analyzed your uploaded study materials and I'm ready to help you learn! Ask me anything about your subjects, request explanations, or let me quiz you on topics.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything about your subjects...">
+                        <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+
+                <!-- Quick Questions -->
+                <div style="margin-top: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;">Quick Questions:</h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="askQuickQuestion('Explain calculus basics')">Explain calculus basics</button>
+                        <button class="btn btn-secondary" onclick="askQuickQuestion('What are Newton\'s laws?')">Newton's laws</button>
+                        <button class="btn btn-secondary" onclick="askQuickQuestion('Explain data structures')">Data structures</button>
+                        <button class="btn btn-secondary" onclick="askQuickQuestion('Help with chemical bonding')">Chemical bonding</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate Papers Tab -->
+        <div id="generate-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Generate Practice Papers</h2>
+                        <p class="card-subtitle">AI creates custom question papers from your materials</p>
+                    </div>
+                </div>
+
+                <div class="success-message" id="successMessage">
+                    ✅ Question paper generated successfully!
+                </div>
+
+                <div class="generator-options">
+                    <div class="option-card selected" data-type="mixed">
+                        <h3>📋 Mixed Paper</h3>
+                        <p>MCQ + Short + Long answers</p>
+                    </div>
+                    <div class="option-card" data-type="mcq">
+                        <h3>✅ Only MCQ</h3>
+                        <p>Multiple choice questions</p>
+                    </div>
+                    <div class="option-card" data-type="theory">
+                        <h3>📝 Theory Only</h3>
+                        <p>Descriptive questions</p>
+                    </div>
+                    <div class="option-card" data-type="previous">
+                        <h3>📚 Previous Year Style</h3>
+                        <p>Based on uploaded papers</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Subject</label>
+                    <select class="form-control" id="subjectSelect">
+                        <option>Mathematics</option>
+                        <option>Physics</option>
+                        <option>Chemistry</option>
+                        <option>Computer Science</option>
+                        <option>All Subjects (Mixed)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Difficulty Level</label>
+                    <select class="form-control" id="difficultySelect">
+                        <option>Easy</option>
+                        <option selected>Medium</option>
+                        <option>Hard</option>
+                        <option>Mixed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Number of Questions</label>
+                    <input type="number" class="form-control" id="questionCount" value="10" min="5" max="50">
+                </div>
+
+                <div class="form-group">
+                    <label>Time Duration (minutes)</label>
+                    <input type="number" class="form-control" id="timeDuration" value="60" min="15" max="180">
+                </div>
+
+                <button class="btn btn-primary" onclick="generatePaper()" style="width: 100%; padding: 1.2rem;">
+                    🎯 Generate Question Paper
+                </button>
+
+                <!-- Generated Paper Preview -->
+                <div id="generatedPaper" style="display: none; margin-top: 2rem;">
+                    <div class="question-paper">
+                        <h2 style="text-align: center; margin-bottom: 1rem;">Practice Question Paper</h2>
+                        <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">
+                            Subject: <strong id="paperSubject">Mathematics</strong> | 
+                            Time: <strong id="paperTime">60 minutes</strong> | 
+                            Total Marks: <strong id="paperMarks">100</strong>
+                        </p>
+
+                        <div id="questionsList">
+                            <!-- Questions will be generated here -->
+                        </div>
+
+                        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                            <button class="btn btn-primary" onclick="submitAnswers()">Submit Answers</button>
+                            <button class="btn btn-secondary" onclick="downloadPaper()">📥 Download PDF</button>
+                            <button class="btn btn-secondary" onclick="sharePaper()">🔗 Share</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tab -->
+        <div id="progress-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Your Learning Progress</h2>
+                        <p class="card-subtitle">Track your performance and improvement</p>
+                    </div>
+                </div>
+
+                <div class="progress-grid">
+                    <div class="progress-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                        <h3>850</h3>
+                        <p>Questions Practiced</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <h3>78%</h3>
+                        <p>Average Score</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 78%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-card" style="background: linear-gradient(135deg, #ec4899, #db2777);">
+                        <h3>42h</h3>
+                        <p>Study Time This Month</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 70%;"></div>
+                        </div>
+                    </div>
+                    <div class="progress-card" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                        <h3>15</h3>
+                        <p>Papers Completed</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject-wise Performance -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Subject-wise Performance</h2>
+                        <p class="card-subtitle">Your strengths and areas to improve</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; gap: 1.5rem;">
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                            <span style="font-weight: 600;">Mathematics</span>
+                            <span style="color: var(--success); font-weight: 600;">85%</span>
+                        </div>
+                        <div class="progress-bar-container" style="background: rgba(99, 102, 241, 0.1);">
+                            <div class="progress-bar" style="background: var(--success); width: 85%;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                            <span style="font-weight: 600;">Physics</span>
+                            <span style="color: var(--secondary); font-weight: 600;">72%</span>
+                        </div>
+                        <div class="progress-bar-container" style="background: rgba(99, 102, 241, 0.1);">
+                            <div class="progress-bar" style="background: var(--secondary); width: 72%;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                            <span style="font-weight: 600;">Chemistry</span>
+                            <span style="color: var(--danger); font-weight: 600;">58%</span>
+                        </div>
+                        <div class="progress-bar-container" style="background: rgba(99, 102, 241, 0.1);">
+                            <div class="progress-bar" style="background: var(--danger); width: 58%;"></div>
+                        </div>
+                        <p style="color: var(--text-light); font-size: 0.9rem; margin-top: 0.5rem;">
+                            💡 Focus on Chemical Bonding and Organic Chemistry
+                        </p>
+                    </div>
+
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                            <span style="font-weight: 600;">Computer Science</span>
+                            <span style="color: var(--success); font-weight: 600;">92%</span>
+                        </div>
+                        <div class="progress-bar-container" style="background: rgba(99, 102, 241, 0.1);">
+                            <div class="progress-bar" style="background: var(--success); width: 92%;"></div>
+                        </div>
+                        <p style="color: var(--success); font-size: 0.9rem; margin-top: 0.5rem;">
+                            ✅ Excellent! Keep up the great work!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.closest('.tab-btn').classList.add('active');
+        }
+
+        // File Upload
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadedFiles = document.getElementById('uploadedFiles');
+        let uploadedFilesList = [];
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                uploadedFilesList.push({
+                    name: file.name,
+                    size: (file.size / 1024).toFixed(2) + ' KB',
+                    type: file.type
+                });
+                addFileToList(file);
+            });
+            updateFileCount();
+        }
+
+        function addFileToList(file) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <div class="file-icon">📄</div>
+                    <div class="file-details">
+                        <h4>${file.name}</h4>
+                        <p>${(file.size / 1024).toFixed(2)} KB • Uploaded just now</p>
+                    </div>
+                </div>
+                <div class="file-actions">
+                    <button class="btn btn-secondary" onclick="viewFile(this)">View</button>
+                    <button class="btn btn-danger" onclick="removeFile(this)">Delete</button>
+                </div>
+            `;
+            uploadedFiles.appendChild(fileItem);
+        }
+
+        function removeFile(btn) {
+            btn.closest('.file-item').remove();
+            updateFileCount();
+        }
+
+        function viewFile(btn) {
+            alert('File viewing functionality - In production, this would open a PDF viewer or text editor');
+        }
+
+        function updateFileCount() {
+            document.getElementById('filesCount').textContent = uploadedFilesList.length;
+        }
+
+        // Chat Functionality
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Simulate AI response
+            setTimeout(() => {
+                const aiResponse = generateAIResponse(message);
+                addMessage(aiResponse, 'ai');
+            }, 1000);
+        }
+
+        function addMessage(text, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const avatar = type === 'ai' ? '🤖' : '👤';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">${text}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function generateAIResponse(userMessage) {
+            const lowerMsg = userMessage.toLowerCase();
+            
+            if (lowerMsg.includes('calculus') || lowerMsg.includes('derivative')) {
+                return `Great question about calculus! Let me explain derivatives:\n\nA derivative measures how a function changes as its input changes. Think of it as the "rate of change" or slope at any point.\n\nFor example: If f(x) = x², then f'(x) = 2x\n\nThis means at x=3, the slope is 2(3) = 6.\n\nWould you like me to explain integration next, or work through some practice problems?`;
+            } else if (lowerMsg.includes('newton') || lowerMsg.includes('physics')) {
+                return `Newton's Laws of Motion are fundamental to physics:\n\n1️⃣ First Law (Inertia): An object stays at rest or in motion unless acted upon by a force.\n\n2️⃣ Second Law: F = ma (Force equals mass times acceleration)\n\n3️⃣ Third Law: For every action, there's an equal and opposite reaction.\n\nThese laws explain everything from why seatbelts save lives to how rockets work! Want to solve some problems using these laws?`;
+            } else if (lowerMsg.includes('data structure')) {
+                return `Data Structures are ways to organize and store data efficiently! Here are the main ones:\n\n📊 Arrays: Fixed-size, fast access by index\n📚 Linked Lists: Dynamic size, efficient insertion/deletion\n📥 Stacks: Last-In-First-Out (LIFO)\n📤 Queues: First-In-First-Out (FIFO)\n🌳 Trees: Hierarchical structure\n🔗 Graphs: Nodes and edges\n\nEach has specific use cases. Which one would you like to explore in detail?`;
+            } else if (lowerMsg.includes('bonding') || lowerMsg.includes('chemistry')) {
+                return `Chemical bonding is how atoms combine to form compounds! There are three main types:\n\n⚡ Ionic Bonds: Transfer of electrons (e.g., NaCl)\n🔗 Covalent Bonds: Sharing of electrons (e.g., H₂O)\n💫 Metallic Bonds: Sea of delocalized electrons (e.g., metals)\n\nThe type of bond depends on electronegativity differences between atoms. Need help with Lewis structures or VSEPR theory?`;
+            } else {
+                return `I understand you're asking about "${userMessage}".\n\nBased on your uploaded materials, here's what I can help with:\n\n✅ Explain concepts in detail\n✅ Solve practice problems step-by-step\n✅ Create custom quizzes\n✅ Review and evaluate your answers\n\nCould you be more specific about what you'd like to learn? For example:\n- "Explain [topic] with examples"\n- "Give me 5 practice problems on [topic]"\n- "What are the key points in [chapter]?"`;
+            }
+        }
+
+        function askQuickQuestion(question) {
+            chatInput.value = question;
+            sendMessage();
+            switchTab('chat');
+        }
+
+        // Question Paper Generator
+        const optionCards = document.querySelectorAll('.option-card');
+        let selectedType = 'mixed';
+
+        optionCards.forEach(card => {
+            card.addEventListener('click', () => {
+                optionCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedType = card.dataset.type;
+            });
+        });
+
+        function generatePaper() {
+            const subject = document.getElementById('subjectSelect').value;
+            const difficulty = document.getElementById('difficultySelect').value;
+            const count = document.getElementById('questionCount').value;
+            const time = document.getElementById('timeDuration').value;
+
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            setTimeout(() => successMsg.classList.remove('show'), 3000);
+
+            // Update paper info
+            document.getElementById('paperSubject').textContent = subject;
+            document.getElementById('paperTime').textContent = `${time} minutes`;
+            document.getElementById('paperMarks').textContent = count * 10;
+
+            // Generate questions
+            const questionsList = document.getElementById('questionsList');
+            questionsList.innerHTML = '';
+
+            const sampleQuestions = generateSampleQuestions(subject, difficulty, count);
+            
+            sampleQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">Q${index + 1}.</span>
+                        <span class="question-marks">${q.marks} marks</span>
+                    </div>
+                    <div class="question-text">${q.text}</div>
+                    ${q.type === 'mcq' ? `
+                        <div style="margin-top: 1rem;">
+                            ${q.options.map((opt, i) => `
+                                <div style="margin-bottom: 0.5rem;">
+                                    <input type="radio" name="q${index}" id="q${index}_${i}">
+                                    <label for="q${index}_${i}" style="margin-left: 0.5rem;">${opt}</label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `
+                        <textarea class="answer-input" placeholder="Write your answer here..."></textarea>
+                    `}
+                `;
+                questionsList.appendChild(questionDiv);
+            });
+
+            // Show generated paper
+            document.getElementById('generatedPaper').style.display = 'block';
+            document.getElementById('generatedPaper').scrollIntoView({ behavior: 'smooth' });
+
+            // Update stats
+            const currentCount = parseInt(document.getElementById('questionsGenerated').textContent);
+            document.getElementById('questionsGenerated').textContent = currentCount + parseInt(count);
+        }
+
+        function generateSampleQuestions(subject, difficulty, count) {
+            const questions = [];
+            const questionBank = {
+                'Mathematics': [
+                    { text: 'Find the derivative of f(x) = 3x² + 2x - 5', type: 'theory', marks: 5 },
+                    { text: 'Solve the quadratic equation: 2x² - 7x + 3 = 0', type: 'theory', marks: 5 },
+                    { text: 'What is the integral of sin(x)?', type: 'mcq', marks: 2, options: ['cos(x) + C', '-cos(x) + C', 'sin(x) + C', 'tan(x) + C'] },
+                    { text: 'Prove that the sum of angles in a triangle is 180°', type: 'theory', marks: 10 },
+                    { text: 'Calculate the area under the curve y = x² from x=0 to x=2', type: 'theory', marks: 8 }
+                ],
+                'Physics': [
+                    { text: 'State and explain Newton\'s Second Law of Motion', type: 'theory', marks: 5 },
+                    { text: 'A ball is thrown upward with velocity 20 m/s. Calculate the maximum height reached.', type: 'theory', marks: 8 },
+                    { text: 'What is the SI unit of force?', type: 'mcq', marks: 2, options: ['Newton', 'Joule', 'Watt', 'Pascal'] },
+                    { text: 'Derive the equation: v² = u² + 2as', type: 'theory', marks: 10 },
+                    { text: 'Explain the photoelectric effect', type: 'theory', marks: 6 }
+                ],
+                'Chemistry': [
+                    { text: 'Explain ionic and covalent bonding with examples', type: 'theory', marks: 6 },
+                    { text: 'Balance the equation: H₂ + O₂ → H₂O', type: 'theory', marks: 4 },
+                    { text: 'What is Avogadro\'s number?', type: 'mcq', marks: 2, options: ['6.022 × 10²³', '6.022 × 10²²', '3.14 × 10²³', '1.66 × 10²⁴'] },
+                    { text: 'Describe the periodic trends in the periodic table', type: 'theory', marks: 8 },
+                    { text: 'What are functional groups in organic chemistry?', type: 'theory', marks: 5 }
+                ],
+                'Computer Science': [
+                    { text: 'Explain the difference between Stack and Queue data structures', type: 'theory', marks: 6 },
+                    { text: 'Write a program to find the factorial of a number', type: 'theory', marks: 8 },
+                    { text: 'What is the time complexity of binary search?', type: 'mcq', marks: 2, options: ['O(n)', 'O(log n)', 'O(n²)', 'O(1)'] },
+                    { text: 'Explain object-oriented programming concepts', type: 'theory', marks: 10 },
+                    { text: 'What is recursion? Give an example.', type: 'theory', marks: 5 }
+                ]
+            };
+
+            const subjectQuestions = questionBank[subject] || questionBank['Mathematics'];
+            
+            // Select random questions
+            const shuffled = subjectQuestions.sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, Math.min(count, shuffled.length));
+        }
+
+        function submitAnswers() {
+            alert('Answers submitted! In production, this would:\n\n✅ Evaluate your answers using AI\n✅ Provide detailed feedback\n✅ Show correct answers\n✅ Calculate your score\n✅ Update your progress dashboard');
+            
+            // Update study hours
+            const currentHours = parseInt(document.getElementById('studyHours').textContent);
+            document.getElementById('studyHours').textContent = currentHours + 1;
+        }
+
+        function downloadPaper() {
+            alert('📥 Downloading question paper as PDF...\n\nIn production, this would generate a formatted PDF with:\n• Header with subject and time\n• All questions properly formatted\n• Answer spaces\n• Professional layout');
+        }
+
+        function sharePaper() {
+            alert('🔗 Share this paper!\n\nIn production, you could:\n• Generate a shareable link\n• Email to friends\n• Export to Google Drive\n• Share on WhatsApp');
+        }
+
+        // Initialize with some demo data
+        window.addEventListener('load', () => {
+            // Simulate some uploaded files
+            setTimeout(() => {
+                const demoFiles = [
+                    { name: 'Previous_Year_Math_2023.pdf', size: 1024 },
+                    { name: 'Physics_Chapter_5_Notes.pdf', size: 2048 }
+                ];
+                
+                demoFiles.forEach(file => addFileToList(file));
+                updateFileCount();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
